@@ -1,0 +1,152 @@
+import type { INodeProperties } from 'n8n-workflow';
+
+export const folderOperations: INodeProperties[] = [
+	{
+		displayName: 'Operation',
+		name: 'operation',
+		type: 'options',
+		noDataExpression: true,
+		displayOptions: { show: { resource: ['folder'] } },
+		options: [
+			{
+				name: 'Get Many',
+				value: 'getAll',
+				description: 'List the folders of a teamspace or of your private space',
+				action: 'Get many folders',
+			},
+			{
+				name: 'Move',
+				value: 'move',
+				description:
+					'Move folders (with everything inside) into a teamspace, folder or your private space',
+				action: 'Move folders',
+			},
+			{
+				name: 'Rename',
+				value: 'rename',
+				description: 'Rename a folder',
+				action: 'Rename a folder',
+			},
+		],
+		default: 'getAll',
+	},
+];
+
+export const folderFields: INodeProperties[] = [
+	// ----------------------------------------
+	//            folder: getAll
+	// ----------------------------------------
+	{
+		displayName: 'Teamspace Name or ID',
+		name: 'teamspaceId',
+		type: 'options',
+		typeOptions: { loadOptionsMethod: 'getTeamspacesWithPrivate' },
+		default: '',
+		description:
+			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+		displayOptions: { show: { resource: ['folder'], operation: ['getAll'] } },
+	},
+	{
+		displayName: 'Return All',
+		name: 'returnAll',
+		type: 'boolean',
+		default: false,
+		description: 'Whether to return all results or only up to a given limit',
+		displayOptions: { show: { resource: ['folder'], operation: ['getAll'] } },
+	},
+	{
+		displayName: 'Limit',
+		name: 'limit',
+		type: 'number',
+		default: 50,
+		typeOptions: { minValue: 1 },
+		description: 'Max number of results to return',
+		displayOptions: { show: { resource: ['folder'], operation: ['getAll'], returnAll: [false] } },
+	},
+
+	// ----------------------------------------
+	//             folder: move
+	// ----------------------------------------
+	{
+		displayName: 'Folder IDs',
+		name: 'folderIds',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: '4f8c2e17-…, 7a1b9d02-…',
+		description:
+			'Comma-separated list of UUIDs of the folders to move. Everything inside a folder moves with it. Moved folders get new UUIDs — the old-to-new mapping (moved_folders) is only reported when the move completes synchronously; large moves run as a job whose result carries counts only.',
+		displayOptions: { show: { resource: ['folder'], operation: ['move'] } },
+	},
+	{
+		displayName: 'Target Teamspace Name or ID',
+		name: 'targetTeamspaceId',
+		type: 'options',
+		typeOptions: { loadOptionsMethod: 'getTeamspacesWithPrivate' },
+		default: '',
+		description:
+			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+		displayOptions: { show: { resource: ['folder'], operation: ['move'] } },
+	},
+	{
+		displayName: 'Target Folder Name or ID',
+		name: 'targetFolderId',
+		type: 'options',
+		typeOptions: {
+			loadOptionsMethod: 'getTargetFolders',
+			loadOptionsDependsOn: ['targetTeamspaceId'],
+		},
+		default: '',
+		description:
+			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+		displayOptions: { show: { resource: ['folder'], operation: ['move'] } },
+	},
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add option',
+		default: {},
+		displayOptions: { show: { resource: ['folder'], operation: ['move'] } },
+		options: [
+			{
+				displayName: 'Max Wait Time',
+				name: 'maxWaitTime',
+				type: 'number',
+				default: 120,
+				typeOptions: { minValue: 1 },
+				description: 'Time (in seconds) to wait for the Pitch job to finish before failing',
+			},
+			{
+				displayName: 'Wait For Completion',
+				name: 'waitForCompletion',
+				type: 'boolean',
+				default: true,
+				description:
+					'Whether to wait until the Pitch job has finished and return its final result, instead of returning the job ID immediately',
+			},
+		],
+	},
+
+	// ----------------------------------------
+	//            folder: rename
+	// ----------------------------------------
+	{
+		displayName: 'Folder ID',
+		name: 'folderId',
+		type: 'string',
+		required: true,
+		default: '',
+		description: 'UUID of the folder to rename',
+		displayOptions: { show: { resource: ['folder'], operation: ['rename'] } },
+	},
+	{
+		displayName: 'New Name',
+		name: 'name',
+		type: 'string',
+		required: true,
+		default: '',
+		description: 'The new name of the folder',
+		displayOptions: { show: { resource: ['folder'], operation: ['rename'] } },
+	},
+];

@@ -1,0 +1,63 @@
+{
+	"name": "n8n-nodes-pitch",
+	"version": "1.0.0",
+	"description": "n8n community node for Pitch — create presentations from templates with variables, read deck content as Markdown, manage folders, sharing links and engagement analytics, and expose it all as AI Agent tools",
+	"keywords": [
+		"n8n-community-node-package",
+		"pitch",
+		"presentations",
+		"slides",
+		"deck",
+		"templates",
+		"variables",
+		"sharing",
+		"engagement",
+		"analytics",
+		"automation",
+		"ai-agent"
+	],
+	"license": "MIT",
+	"homepage": "https://github.com/BenNotix/n8n-nodes-pitch",
+	"author": {
+		"name": "Ben Gosciniak",
+		"email": "ben@picture-element.fr"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/BenNotix/n8n-nodes-pitch.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"format": "prettier nodes credentials --write",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test:smoke": "node test/smoke/run-smoke.js",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/PitchApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Pitch/Pitch.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "^0.44.5",
+		"eslint": "^9.39.4",
+		"prettier": "^3.8.3",
+		"release-it": "^20.2.0",
+		"typescript": "^5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
