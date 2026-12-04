@@ -42,7 +42,7 @@ The credential **Test** button calls `GET /workspaces/current`, so a green check
 ### Presentation
 
 - **Create From Template** — start from a workspace or gallery template and substitute its variables (`{"customer_name": "ACME"}`), one presentation per run or several in one job via **JSON Parameters**. Pick the target teamspace and folder from dropdowns (or leave them on **Private Space**). By default the node waits for the job and returns each created presentation with its `title`, `editor_url` and `player_url`.
-- **Get** — editor/player URLs and metadata (breadcrumb, owner, author, edit history), plus optionally the **content as Markdown** (with or without hidden slides) and the in-use variables.
+- **Get** — editor/player URLs and metadata (breadcrumb, owner, author, edit history), plus optionally the **content as Markdown**, the **images** placed on the slides (each with its URL, slide and media library name), hidden slides and the in-use variables.
 - **Search** — find presentations by title across everything the key can access; each hit carries a breadcrumb of the teamspace and folders holding it.
 - **Update Variables** — update the text variables of an existing deck; only the variables you pass change.
 - **Rename** — changes the file name (not the title on the slides).
@@ -57,12 +57,13 @@ The credential **Test** button calls `GET /workspaces/current`, so a green check
 
 ### Folder
 
-- **Get Many** — folders of a teamspace or of your private space (flat, with `parent_id`).
+- **Create** — a new folder in a teamspace or your private space, at the top level or inside a parent folder picked from a dropdown.
+- **Get Many** — folders of a teamspace or of your private space (flat, with `parent_id`), or with **Shared With Me** the folders other members shared with you from their private spaces (each with its `owner`).
 - **Rename** / **Move** — moved folders take everything inside with them and get **new UUIDs**. Small synchronous moves report the old → new mapping in `moved_folders`; large moves run as a job whose result only carries counts.
 
 ### Template
 
-- **Get Many** — published workspace templates, optionally with Pitch's built-in gallery.
+- **Get Many** — published workspace templates or Pitch's built-in gallery, picked with the **Source** option.
 - **Get** — one template with its variables (name, current value, type) — the names to feed **Create From Template**.
 
 ### Teamspace
@@ -101,7 +102,7 @@ These are limits of the Pitch public API itself, not of this node:
 
 - **Read-only content**: slide content is exposed as Markdown but cannot be written — no slide editing, adding, reordering or asset upload. Deterministic content changes go through **template variables**.
 - **AI generation and agent edits** (`create-presentation-with-agent`, `edit-presentation-with-agent`) are only startable through Pitch's MCP server — the node can, however, poll those jobs via the **Job** resource.
-- **No deletion** of presentations, folders or links (links are disabled instead), no folder creation, no PDF/PPTX export, no webhooks (poll with a Schedule Trigger instead).
+- **No deletion** of presentations, folders or links (links are disabled instead), no PDF/PPTX export, no webhooks (poll with a Schedule Trigger instead).
 
 ## Resources
 
@@ -116,7 +117,7 @@ git clone https://github.com/BenNotix/n8n-nodes-pitch.git
 cd n8n-nodes-pitch
 npm ci
 npm run build && npm run lint
-npm run test:smoke   # 68 end-to-end assertions against a mock Pitch API
+npm run test:smoke   # 79 end-to-end assertions against a mock Pitch API
 ```
 
 ## Version history

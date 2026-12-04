@@ -79,7 +79,27 @@ export const templateFields: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to also include Pitch\'s built-in gallery templates. Workspace templates come first, and every template carries a source of "workspace" or "gallery". Rejected when the workspace admin has hidden gallery templates.',
+					'Whether to also include Pitch\'s built-in gallery templates after the workspace templates. Every template carries a source of "workspace" or "gallery". Ignored when \'Source\' is set. Rejected when the workspace admin has hidden gallery templates.',
+			},
+			{
+				displayName: 'Source',
+				name: 'source',
+				type: 'options',
+				options: [
+					{
+						name: 'Gallery',
+						value: 'gallery',
+						description: "Pitch's built-in gallery templates only",
+					},
+					{
+						name: 'Workspace',
+						value: 'workspace',
+						description: 'The published templates of your workspace only',
+					},
+				],
+				default: 'workspace',
+				description:
+					'Which templates to list. Gallery is rejected when the workspace admin has hidden gallery templates.',
 			},
 		],
 	},

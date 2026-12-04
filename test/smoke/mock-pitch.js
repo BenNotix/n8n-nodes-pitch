@@ -105,19 +105,53 @@ async function handle(req, res) {
 	}
 
 	// --- Folders ---
+	if (path === '/api/v1/folders' && req.method === 'POST') {
+		const body = await readBody(req);
+		server.lastFolderCreateBody = body;
+		return json(res, 201, {
+			data: {
+				folder_id: 'new-folder',
+				parent_id: body.parent_id ?? null,
+				name: body.name,
+				created_at: '2026-12-04T09:00:00Z',
+				updated_at: '2026-12-04T09:00:00Z',
+			},
+		});
+	}
 	if (path === '/api/v1/folders') {
 		const teamspaceId = query.get('teamspace_id');
-		const folders = teamspaceId
-			? [{ folder_id: 'f1', parent_id: null, name: `Folder of ${teamspaceId}` }]
-			: [{ folder_id: 'pf1', parent_id: null, name: 'Private Folder' }];
+		if (teamspaceId && query.get('shared_with_me') === 'true') {
+			return json(res, 400, {
+				error: { message: 'shared_with_me cannot be combined with teamspace_id' },
+			});
+		}
+		let folders;
+		if (query.get('shared_with_me') === 'true') {
+			folders = [
+				{ folder_id: 'sf1', parent_id: null, name: 'Shared Folder', owner: { id: 'u2', name: 'Ada' } },
+			];
+		} else if (teamspaceId) {
+			folders = [{ folder_id: 'f1', parent_id: null, name: `Folder of ${teamspaceId}` }];
+		} else {
+			folders = [{ folder_id: 'pf1', parent_id: null, name: 'Private Folder' }];
+		}
 		return json(res, 200, paginate(folders, query));
 	}
 
 	// --- Templates ---
 	if (path === '/api/v1/templates') {
-		const templates = [{ template_id: 't1', name: 'Sales Deck', source: 'workspace' }];
-		if (query.get('include_gallery_templates') === 'true') {
-			templates.push({ template_id: 't2', name: 'Gallery Deck', source: 'gallery' });
+		const workspace = [{ template_id: 't1', name: 'Sales Deck', source: 'workspace' }];
+		const gallery = [{ template_id: 't2', name: 'Gallery Deck', source: 'gallery' }];
+		const source = query.get('source');
+		let templates;
+		if (source === 'gallery') {
+			templates = gallery;
+		} else if (source === 'workspace') {
+			templates = workspace;
+		} else if (query.get('include_gallery_templates') === 'true') {
+			templates = [...workspace, ...gallery];
+		} else {
+			templates = workspace;
 		}
 		return json(res, 200, paginate(templates, query));
 	}
@@ -278,6 +312,11 @@ async function handle(req, res) {
 		};
 		if (query.get('include_content') === 'true') {
 			data.markdown = '# Slide 1\n\nHello';
+		}
+		if (query.get('include_images') === 'true') {
+			data.images = [
+				{ slide_id: 's1', slide_number: 1, url: 'https://images.pitch.com/a.png', library_name: null },
+			];
 		}
 		if (query.get('include_variables') === 'true') {
 			data.variables = [{ name: 'customer_name', value: 'ACME' }];

@@ -9,9 +9,17 @@ export const folderOperations: INodeProperties[] = [
 		displayOptions: { show: { resource: ['folder'] } },
 		options: [
 			{
+				name: 'Create',
+				value: 'create',
+				description:
+					'Create a folder in a teamspace or your private space, at the top level or inside another folder',
+				action: 'Create a folder',
+			},
+			{
 				name: 'Get Many',
 				value: 'getAll',
-				description: 'List the folders of a teamspace or of your private space',
+				description:
+					'List the folders of a teamspace, of your private space, or the folders shared with you',
 				action: 'Get many folders',
 			},
 			{
@@ -34,7 +42,21 @@ export const folderOperations: INodeProperties[] = [
 
 export const folderFields: INodeProperties[] = [
 	// ----------------------------------------
-	//            folder: getAll
+	//            folder: create
+	// ----------------------------------------
+	{
+		displayName: 'Name',
+		name: 'name',
+		type: 'string',
+		required: true,
+		default: '',
+		placeholder: 'e.g. Customer Proposals',
+		description: 'Name of the new folder',
+		displayOptions: { show: { resource: ['folder'], operation: ['create'] } },
+	},
+
+	// ----------------------------------------
+	//         folder: create / getAll
 	// ----------------------------------------
 	{
 		displayName: 'Teamspace Name or ID',
@@ -44,8 +66,22 @@ export const folderFields: INodeProperties[] = [
 		default: '',
 		description:
 			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
-		displayOptions: { show: { resource: ['folder'], operation: ['getAll'] } },
+		displayOptions: { show: { resource: ['folder'], operation: ['create', 'getAll'] } },
 	},
+	{
+		displayName: 'Parent Folder Name or ID',
+		name: 'parentFolderId',
+		type: 'options',
+		typeOptions: { loadOptionsMethod: 'getFolders', loadOptionsDependsOn: ['teamspaceId'] },
+		default: '',
+		description:
+			'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+		displayOptions: { show: { resource: ['folder'], operation: ['create'] } },
+	},
+
+	// ----------------------------------------
+	//            folder: getAll
+	// ----------------------------------------
 	{
 		displayName: 'Return All',
 		name: 'returnAll',
@@ -62,6 +98,24 @@ export const folderFields: INodeProperties[] = [
 		typeOptions: { minValue: 1 },
 		description: 'Max number of results to return',
 		displayOptions: { show: { resource: ['folder'], operation: ['getAll'], returnAll: [false] } },
+	},
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add option',
+		default: {},
+		displayOptions: { show: { resource: ['folder'], operation: ['getAll'] } },
+		options: [
+			{
+				displayName: 'Shared With Me',
+				name: 'sharedWithMe',
+				type: 'boolean',
+				default: false,
+				description:
+					"Whether to list the folders other members shared with you from their private spaces instead. Leave 'Teamspace' on Private Space when you use it.",
+			},
+		],
 	},
 
 	// ----------------------------------------

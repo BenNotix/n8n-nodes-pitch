@@ -111,7 +111,7 @@ export class Pitch implements INodeType {
 						name: 'Folder',
 						value: 'folder',
 						description:
-							'Browse the folders of a teamspace or the private space, rename or move them',
+							'Create, browse, rename and move the folders of a teamspace or the private space',
 					},
 					{
 						name: 'Job',
@@ -169,39 +169,34 @@ export class Pitch implements INodeType {
 	methods = {
 		loadOptions: {
 			async getTemplates(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				let templates: IDataObject[];
+				const workspaceTemplates = await pitchApiRequestPaginated.call(
+					this,
+					'/templates',
+					{ source: 'workspace' },
+					true,
+					0,
+				);
+				let galleryTemplates: IDataObject[] = [];
 				try {
-					templates = await pitchApiRequestPaginated.call(
+					galleryTemplates = await pitchApiRequestPaginated.call(
 						this,
 						'/templates',
-						{ include_gallery_templates: true },
+						{ source: 'gallery' },
 						true,
 						0,
 					);
 				} catch {
-					// Gallery templates may be hidden by the workspace admin — retry without
-					templates = await pitchApiRequestPaginated.call(this, '/templates', {}, true, 0);
+					// The workspace admin can hide gallery templates: list the workspace ones only
 				}
-				const toOption = (template: IDataObject): INodePropertyOptions => ({
-					name:
-						template.source === 'gallery'
-							? `${template.name as string} (Gallery)`
-							: (template.name as string),
-					value: template.template_id as string,
-				});
-				const byName = (a: INodePropertyOptions, b: INodePropertyOptions) =>
-					a.name.localeCompare(b.name);
+				const toOptions = (templates: IDataObject[], suffix: string): INodePropertyOptions[] =>
+					templates
+						.map((template) => ({
+							name: `${template.name as string}${suffix}`,
+							value: template.template_id as string,
+						}))
+						.sort((a, b) => a.name.localeCompare(b.name));
 				// Workspace templates first, then Pitch's gallery, each sorted by name
-				return [
-					...templates
-						.filter((template) => template.source !== 'gallery')
-						.map(toOption)
-						.sort(byName),
-					...templates
-						.filter((template) => template.source === 'gallery')
-						.map(toOption)
-						.sort(byName),
-				];
+				return [...toOptions(workspaceTemplates, ''), ...toOptions(galleryTemplates, ' (Gallery)')];
 			},
 
 			async getTeamspaces(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
@@ -424,6 +419,9 @@ export class Pitch implements INodeType {
 						if (options.includeContent === true) {
 							qs.include_content = true;
 						}
+						if (options.includeImages === true) {
+							qs.include_images = true;
+						}
 						if (options.includeHiddenSlides === true) {
 							qs.include_hidden_slides = true;
 						}
@@ -581,12 +579,41 @@ export class Pitch implements INodeType {
 						responseData = (response.visit ?? response) as IDataObject;
 					}
 				} else if (resource === 'folder') {
-					if (operation === 'getAll') {
+					if (operation === 'create') {
+						const body: IDataObject = { name: getId('name', i) };
+						addIfSet(
+							body,
+							'teamspace_id',
+							(this.getNodeParameter('teamspaceId', i, '') as string).trim(),
+						);
+						addIfSet(
+							body,
+							'parent_id',
+							(this.getNodeParameter('parentFolderId', i, '') as string).trim(),
+						);
+						const response = await pitchApiRequest.call(this, 'POST', '/folders', body);
+						responseData = (response.data ?? {}) as IDataObject;
+					} else if (operation === 'getAll') {
 						const teamspaceId = (this.getNodeParameter('teamspaceId', i, '') as string).trim();
 						const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
 						const limit = this.getNodeParameter('limit', i, 50) as number;
+						const options = this.getNodeParameter('options', i, {}) as IDataObject;
 						const qs: IDataObject = {};
 						addIfSet(qs, 'teamspace_id', teamspaceId);
+						if (options.sharedWithMe === true) {
+							if (teamspaceId !== '') {
+								throw new NodeOperationError(
+									this.getNode(),
+									"'Shared With Me' cannot be combined with a teamspace",
+									{
+										itemIndex: i,
+										description:
+											"Set 'Teamspace' to Private Space, or turn off 'Shared With Me' to list the folders of the teamspace",
+									},
+								);
+							}
+							qs.shared_with_me = true;
+						}
 						responseData = await pitchApiRequestPaginated.call(
 							this,
 							'/folders',
@@ -625,7 +652,10 @@ export class Pitch implements INodeType {
 						const limit = this.getNodeParameter('limit', i, 50) as number;
 						const options = this.getNodeParameter('options', i, {}) as IDataObject;
 						const qs: IDataObject = {};
-						if (options.includeGalleryTemplates === true) {
+						if (typeof options.source === 'string' && options.source !== '') {
+							qs.source = options.source;
+						} else if (options.includeGalleryTemplates === true) {
+							// Deprecated by the API in favor of source, kept for existing workflows
 							qs.include_gallery_templates = true;
 						}
 						responseData = await pitchApiRequestPaginated.call(

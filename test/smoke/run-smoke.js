@@ -156,6 +156,41 @@ async function expectError(label, params, messagePart, overrides = {}) {
 		assert(out[0].json.name === 'Folder of ts1', 'teamspace_id forwarded');
 	}
 	{
+		const out = await run('folder.getAll (shared with me)', {
+			resource: 'folder', operation: 'getAll', teamspaceId: '', returnAll: true,
+			options: { sharedWithMe: true },
+		});
+		assert(out[0].json.folder_id === 'sf1', 'shared_with_me forwarded');
+		assert(out[0].json.owner.name === 'Ada', 'folder owner returned');
+	}
+	await expectError('folder.getAll rejects Shared With Me together with a teamspace', {
+		resource: 'folder', operation: 'getAll', teamspaceId: 'ts1', returnAll: true,
+		options: { sharedWithMe: true },
+	}, 'cannot be combined with a teamspace');
+	{
+		const out = await run('folder.create (teamspace, inside a folder)', {
+			resource: 'folder', operation: 'create', name: 'Proposals',
+			teamspaceId: 'ts1', parentFolderId: 'f1',
+		});
+		const body = server.lastFolderCreateBody;
+		assert(body.name === 'Proposals', 'folder name sent');
+		assert(body.teamspace_id === 'ts1' && body.parent_id === 'f1', 'teamspace and parent folder sent');
+		assert(out[0].json.folder_id === 'new-folder', 'created folder returned');
+	}
+	{
+		await run('folder.create (private space, top level)', {
+			resource: 'folder', operation: 'create', name: 'Drafts', teamspaceId: '', parentFolderId: '',
+		});
+		const body = server.lastFolderCreateBody;
+		assert(
+			body.teamspace_id === undefined && body.parent_id === undefined,
+			'empty teamspace and parent omitted (private space, top level)',
+		);
+	}
+	await expectError('folder.create rejects an empty name', {
+		resource: 'folder', operation: 'create', name: ' ', teamspaceId: '', parentFolderId: '',
+	}, 'is empty');
+	{
 		const out = await run('folder.rename', {
 			resource: 'folder', operation: 'rename', folderId: 'f1', name: 'New folder name',
 		});
@@ -170,6 +205,16 @@ async function expectError(label, params, messagePart, overrides = {}) {
 			options: { includeGalleryTemplates: true },
 		});
 		assert(out.length === 2 && out[1].json.source === 'gallery', 'gallery templates included');
+	}
+	{
+		const out = await run('template.getAll source=gallery', {
+			resource: 'template', operation: 'getAll', returnAll: true,
+			options: { source: 'gallery', includeGalleryTemplates: true },
+		});
+		assert(
+			out.length === 1 && out[0].json.source === 'gallery',
+			'source sent, deprecated flag dropped when source is set',
+		);
 	}
 	{
 		const out = await run('template.get', {
@@ -194,6 +239,13 @@ async function expectError(label, params, messagePart, overrides = {}) {
 		assert(out[0].json.markdown.startsWith('# Slide 1'), 'markdown content included');
 		assert(out[0].json.variables !== undefined, 'variables included');
 		assert(out[0].json.metadata === undefined, 'metadata excluded on request');
+	}
+	{
+		const out = await run('presentation.get with images', {
+			resource: 'presentation', operation: 'get', presentationId: 'p1',
+			options: { includeImages: true },
+		});
+		assert(out[0].json.images[0].slide_number === 1, 'slide images included');
 	}
 	{
 		const out = await run('presentation.createFromTemplate (form variables, waits for job)', {
@@ -401,6 +453,7 @@ async function expectError(label, params, messagePart, overrides = {}) {
 			templates.some((option) => option.name === 'Gallery Deck (Gallery)'),
 			'gallery templates flagged in the dropdown',
 		);
+		assert(templates[0].name === 'Sales Deck', 'workspace templates listed before the gallery');
 		const teamspaces = await node.methods.loadOptions.getTeamspacesWithPrivate.call(ctx);
 		assert(teamspaces[0].name === 'Private Space' && teamspaces[0].value === '', 'private space first');
 		assert(teamspaces.length === 4, 'all teamspaces listed after it');

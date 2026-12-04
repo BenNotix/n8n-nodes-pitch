@@ -19,7 +19,7 @@ export const presentationOperations: INodeProperties[] = [
 				name: 'Get',
 				value: 'get',
 				description:
-					'Get a presentation: its editor and player URLs, metadata, variables and content as Markdown',
+					'Get a presentation: its editor and player URLs, metadata, variables, content as Markdown and images',
 				action: 'Get a presentation',
 			},
 			{
@@ -163,7 +163,15 @@ export const presentationFields: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to include hidden slides in the Markdown content. Only meaningful together with Include Content.',
+					"Whether to include hidden slides in the Markdown content and the image list. Only meaningful together with 'Include Content' or 'Include Images'.",
+			},
+			{
+				displayName: 'Include Images',
+				name: 'includeImages',
+				type: 'boolean',
+				default: false,
+				description:
+					'Whether to include the images placed on the slides, in slide order, each with its URL, slide and media library name',
 			},
 			{
 				displayName: 'Include Metadata',
