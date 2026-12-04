@@ -33,7 +33,7 @@ export const jobFields: INodeProperties[] = [
 		required: true,
 		default: '',
 		description:
-			'UUID of the job, as returned when it was started — including agent jobs started through the Pitch MCP server',
+			'UUID of the job, as returned when it was started, including agent jobs started through the Pitch MCP server',
 		displayOptions: { show: { resource: ['job'] } },
 	},
 	{

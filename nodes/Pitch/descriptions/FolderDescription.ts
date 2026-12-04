@@ -127,9 +127,9 @@ export const folderFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '4f8c2e17-…, 7a1b9d02-…',
+		placeholder: 'e.g. 4f8c2e17-0b6d-4a3e-8f21-6c5d4e3f2a1b, 7a1b9d02-3c4e-4f5a-9b6c-1d2e3f4a5b6c',
 		description:
-			'Comma-separated list of UUIDs of the folders to move. Everything inside a folder moves with it. Moved folders get new UUIDs — the old-to-new mapping (moved_folders) is only reported when the move completes synchronously; large moves run as a job whose result carries counts only.',
+			'Comma-separated list of UUIDs of the folders to move. Everything inside a folder moves with it. Moved folders get new UUIDs. The old-to-new mapping (moved_folders) is only reported when the move completes synchronously; large moves run as a job whose result carries counts only.',
 		displayOptions: { show: { resource: ['folder'], operation: ['move'] } },
 	},
 	{

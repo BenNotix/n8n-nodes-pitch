@@ -81,7 +81,7 @@ export const presentationFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: 'Q3 Review — ACME',
+		placeholder: 'e.g. Q3 Review ACME',
 		description: 'File name of the presentation to create',
 		displayOptions: {
 			show: {
@@ -97,7 +97,7 @@ export const presentationFields: INodeProperties[] = [
 		type: 'json',
 		default: '[]',
 		description:
-			'One object per presentation to create, each with a "name" and an optional "variables" map, e.g. <code>[{"name": "Q3 — ACME", "variables": {"customer_name": "ACME"}}]</code>. A single object creates one presentation.',
+			'One object per presentation to create, each with a "name" and an optional "variables" map, e.g. <code>[{"name": "Q3 Review ACME", "variables": {"customer_name": "ACME"}}]</code>. A single object creates one presentation.',
 		displayOptions: {
 			show: {
 				resource: ['presentation'],
@@ -136,7 +136,7 @@ export const presentationFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '9b1de5a2-8e34-4b0e-9c3f-1a2b3c4d5e6f',
+		placeholder: 'e.g. 9b1de5a2-8e34-4b0e-9c3f-1a2b3c4d5e6f',
 		description: 'UUID of the presentation. Use the Search operation to find it by title.',
 		displayOptions: {
 			show: { resource: ['presentation'], operation: ['get', 'rename', 'updateVariables'] },
@@ -199,7 +199,7 @@ export const presentationFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '9b1de5a2-…, 4f8c2e17-…',
+		placeholder: 'e.g. 9b1de5a2-8e34-4b0e-9c3f-1a2b3c4d5e6f, 4f8c2e17-0b6d-4a3e-8f21-6c5d4e3f2a1b',
 		description: 'Comma-separated list of UUIDs of the presentations to move',
 		displayOptions: { show: { resource: ['presentation'], operation: ['move'] } },
 	},
@@ -316,7 +316,7 @@ export const presentationFields: INodeProperties[] = [
 						name: 'name',
 						type: 'string',
 						default: '',
-						placeholder: 'customer_name',
+						placeholder: 'e.g. customer_name',
 						description: 'Name of a text variable the template defines',
 					},
 					{

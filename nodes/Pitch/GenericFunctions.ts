@@ -22,10 +22,10 @@ const JOB_POLL_INTERVAL_MS = 2000;
 const RATE_LIMIT_MESSAGE = 'The Pitch API rate limit was reached';
 
 const RATE_LIMIT_DESCRIPTION =
-	'All API keys of a user draw from one shared allowance. Wait a moment and retry, or space out the requests — the X-RateLimit-Remaining response header reports what is left.';
+	'All API keys of a user draw from one shared allowance. Wait a moment and retry, or space out the requests. The X-RateLimit-Remaining response header reports what is left.';
 
 /**
- * Base URL from the credential — a hidden field that always holds the SaaS
+ * Base URL from the credential: a hidden field that always holds the SaaS
  * entry point in real use, and lets the smoke tests point at a mock server.
  */
 async function getBaseUrl(this: PitchContext): Promise<string> {
@@ -99,7 +99,7 @@ export async function pitchApiRequest(
 		if (error instanceof NodeApiError) {
 			// n8n's request helpers wrap HTTP failures into a NodeApiError before the
 			// node sees them (Pitch's own message ends up in the description). Only
-			// the generic 429 text is replaced with actionable guidance — the
+			// the generic 429 text is replaced with actionable guidance. The
 			// constructor short-circuits on re-wrapping, so mutate in place.
 			if (error.httpCode === '429') {
 				error.message = RATE_LIMIT_MESSAGE;
@@ -173,7 +173,7 @@ export async function pitchApiRequestPaginated(
 /**
  * Poll an asynchronous Pitch job until it completes and return the final job
  * object (with its `result`). Fails with the job's own error message when the
- * job errors, and treats `not-found` explicitly — the API answers HTTP 200
+ * job errors, and treats `not-found` explicitly: the API answers HTTP 200
  * with that status for unknown job IDs instead of a 404.
  */
 export async function waitForPitchJob(
@@ -182,13 +182,13 @@ export async function waitForPitchJob(
 	maxWaitTime: number,
 	itemIndex: number,
 ): Promise<IDataObject> {
-	// An expression can hand over anything — a non-numeric value would make the
+	// An expression can hand over anything: a non-numeric value would make the
 	// NaN deadline unreachable and the poll loop run forever
 	const maxWaitSeconds = Number(maxWaitTime);
 	if (!Number.isFinite(maxWaitSeconds) || maxWaitSeconds <= 0) {
 		throw new NodeOperationError(
 			this.getNode(),
-			`"${String(maxWaitTime)}" is not a valid Max Wait Time — give a number of seconds`,
+			`"${String(maxWaitTime)}" is not a valid 'Max Wait Time'. Give a number of seconds.`,
 			{ itemIndex },
 		);
 	}
@@ -203,7 +203,7 @@ export async function waitForPitchJob(
 			const message = (job.error as IDataObject | undefined)?.message;
 			throw new NodeOperationError(
 				this.getNode(),
-				`The Pitch job failed: ${typeof message === 'string' ? message : 'unknown error'}`,
+				`The Pitch job failed: ${typeof message === 'string' ? message : 'Pitch gave no reason'}`,
 				{ itemIndex },
 			);
 		}
@@ -215,7 +215,7 @@ export async function waitForPitchJob(
 		if (Date.now() >= deadline) {
 			throw new NodeOperationError(
 				this.getNode(),
-				`The Pitch job did not finish within ${maxWaitSeconds} seconds — it keeps running server-side; check it later with the Job resource (job ID ${jobId})`,
+				`The Pitch job did not finish within ${maxWaitSeconds} seconds. It keeps running server-side: check it later with the Job resource (job ID ${jobId}).`,
 				{ itemIndex },
 			);
 		}
@@ -225,7 +225,7 @@ export async function waitForPitchJob(
 
 /**
  * The job ID out of a job-starting response, with a hard failure when the
- * response carries none — polling `/jobs/undefined` would only produce a
+ * response carries none: polling `/jobs/undefined` would only produce a
  * misleading "no job with ID undefined" later.
  */
 export function requireJobId(
@@ -273,18 +273,19 @@ export function variablesFromUi(this: IExecuteFunctions, itemIndex: number): IDa
 /**
  * Parse a JSON parameter into an object or array of objects. n8n hands the
  * value over as a string when typed in the UI and as a parsed value when set
- * via expression — scalars and nulls (from either path) are rejected here so
+ * via expression. Scalars and nulls (from either path) are rejected here so
  * they cannot surface as raw TypeErrors downstream.
  */
 export function parseJsonParameter(
 	this: IExecuteFunctions,
 	parameterName: string,
+	displayName: string,
 	itemIndex: number,
 ): IDataObject | IDataObject[] {
 	const shapeError = () =>
 		new NodeOperationError(
 			this.getNode(),
-			`Parameter "${parameterName}" must contain a JSON object or an array of objects`,
+			`'${displayName}' must contain a JSON object or an array of objects`,
 			{ itemIndex },
 		);
 	const ensureShape = (value: unknown): IDataObject | IDataObject[] => {
@@ -315,11 +316,9 @@ export function parseJsonParameter(
 			const alreadyWrapped = error;
 			throw alreadyWrapped;
 		}
-		throw new NodeOperationError(
-			this.getNode(),
-			`Parameter "${parameterName}" must contain valid JSON`,
-			{ itemIndex },
-		);
+		throw new NodeOperationError(this.getNode(), `'${displayName}' must contain valid JSON`, {
+			itemIndex,
+		});
 	}
 }
 

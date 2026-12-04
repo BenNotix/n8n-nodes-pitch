@@ -41,7 +41,7 @@ async function httpRequest(options) {
 function makeContext(params, items = [{ json: {} }], overrides = {}) {
 	const credentials = {
 		apiKey: API_KEY,
-		baseUrl: `http://127.0.0.1:${PORT}/`, // trailing slash on purpose — must be trimmed
+		baseUrl: `http://127.0.0.1:${PORT}/`, // trailing slash on purpose: must be trimmed
 		...(overrides.credentials ?? {}),
 	};
 	return {
@@ -66,7 +66,7 @@ function makeContext(params, items = [{ json: {} }], overrides = {}) {
 				} catch (error) {
 					if (overrides.rawErrors === true) throw error;
 					// Production n8n wraps HTTP failures into a NodeApiError before the
-					// node sees them — mirror that so the node's wrapped-error branch
+					// node sees them. Mirror that so the node's wrapped-error branch
 					// (the one production exercises) is what gets tested
 					throw new NodeApiError({ name: 'Pitch', type: 'pitch', typeVersion: 1 }, error);
 				}
@@ -250,7 +250,7 @@ async function expectError(label, params, messagePart, overrides = {}) {
 	{
 		const out = await run('presentation.createFromTemplate (form variables, waits for job)', {
 			resource: 'presentation', operation: 'createFromTemplate',
-			templateId: 't1', jsonParameters: false, name: 'Q3 — ACME',
+			templateId: 't1', jsonParameters: false, name: 'Q3 Review ACME',
 			'variablesUi.variable': [{ name: 'customer_name', value: 'ACME' }],
 			teamspaceId: 'ts1', folderId: 'f1', options: {},
 		});
@@ -333,7 +333,7 @@ async function expectError(label, params, messagePart, overrides = {}) {
 	}, 'JSON object');
 	await expectError('job.wait rejects a non-numeric Max Wait Time', {
 		resource: 'job', operation: 'wait', jobId: 'job-error', maxWaitTime: 'abc',
-	}, 'not a valid Max Wait Time');
+	}, "not a valid 'Max Wait Time'");
 
 	// --- Managed links ---
 	{
@@ -365,7 +365,7 @@ async function expectError(label, params, messagePart, overrides = {}) {
 	await expectError('link.create rejects passcode with Require Passcode off', {
 		resource: 'link', operation: 'create', presentationId: 'p1',
 		additionalFields: { passcode: 'secret', requirePasscode: false },
-	}, 'Require Passcode is disabled');
+	}, "'Require Passcode' is off");
 	{
 		const out = await run('link.getAll', {
 			resource: 'link', operation: 'getAll', presentationId: 'p1',

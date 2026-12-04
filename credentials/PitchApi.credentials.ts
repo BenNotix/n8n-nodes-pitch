@@ -18,7 +18,7 @@ export class PitchApi implements ICredentialType {
 	properties: INodeProperties[] = [
 		{
 			displayName:
-				'The Pitch API is available on Business and Enterprise plans. Create a personal API key in the Pitch app under Settings → Integrations → My API keys — copy it right away, it is shown only once. The key is scoped to your own data in one workspace.',
+				'The Pitch API is available on Business and Enterprise plans. Create a personal API key in the Pitch app under Settings > Integrations > My API keys. Copy it right away: it is shown only once. The key is scoped to your own data in one workspace.',
 			name: 'notice',
 			type: 'notice',
 			default: '',

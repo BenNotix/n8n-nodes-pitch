@@ -124,7 +124,7 @@ const linkOptionFields: INodeProperties[] = [
 		name: 'slug',
 		type: 'string',
 		default: '',
-		placeholder: 'q3-review-acme',
+		placeholder: 'e.g. q3-review-acme',
 		description:
 			'Human-readable portion of the link URL (letters, digits, underscores, dashes). A random suffix is always appended, so collisions are impossible.',
 	},
@@ -140,7 +140,7 @@ export const linkFields: INodeProperties[] = [
 		type: 'string',
 		required: true,
 		default: '',
-		placeholder: '9b1de5a2-8e34-4b0e-9c3f-1a2b3c4d5e6f',
+		placeholder: 'e.g. 9b1de5a2-8e34-4b0e-9c3f-1a2b3c4d5e6f',
 		description: 'UUID of the presentation the link belongs to',
 		displayOptions: { show: { resource: ['link'] } },
 	},
@@ -181,7 +181,7 @@ export const linkFields: INodeProperties[] = [
 		type: 'collection',
 		placeholder: 'Add Field',
 		default: {},
-		description: 'Only the fields you set are modified — everything else keeps its value',
+		description: 'Only the fields you set are modified. Everything else keeps its value.',
 		displayOptions: { show: { resource: ['link'], operation: ['update'] } },
 		options: (
 			[
@@ -192,7 +192,7 @@ export const linkFields: INodeProperties[] = [
 					type: 'boolean',
 					default: false,
 					description:
-						'Whether the link is disabled. A disabled link stops resolving; set to false to re-enable it. There is no delete — disabling is how links are retired.',
+						'Whether the link is disabled. A disabled link stops resolving; set to false to re-enable it. There is no delete: disabling is how links are retired.',
 				},
 			] as INodeProperties[]
 		).sort((a, b) => a.displayName.localeCompare(b.displayName)),
@@ -231,7 +231,7 @@ export const linkFields: INodeProperties[] = [
 				],
 				default: 'all-time',
 				description:
-					'Time window the visit counts cover. Scopes the visit count and visits-over-time series only — the medians and the slide breakdown always cover every visit the link ever got.',
+					'Time window the visit counts cover. Scopes the visit count and visits-over-time series only. The medians and the slide breakdown always cover every visit the link ever got.',
 			},
 		],
 	},

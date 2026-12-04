@@ -38,6 +38,18 @@ function addIfSet(params: IDataObject, key: string, value: unknown): void {
 	params[key] = value;
 }
 
+/** Display names of the required ID and name parameters, for error messages. */
+const PARAMETER_LABELS: Record<string, string> = {
+	folderId: 'Folder ID',
+	jobId: 'Job ID',
+	linkId: 'Link ID',
+	name: 'Name',
+	presentationId: 'Presentation ID',
+	teamspaceId: 'Teamspace',
+	templateId: 'Template',
+	visitId: 'Visit ID',
+};
+
 /** Sharing-link toggles, mapped from their UI name to the API option key. */
 const LINK_OPTION_KEYS: Record<string, string> = {
 	allowDuplication: 'allow_duplication',
@@ -94,6 +106,10 @@ export class Pitch implements INodeType {
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
+		builderHint: {
+			searchHint:
+				'Creates Pitch presentations from templates with variables, reads their content as Markdown, and manages folders, sharing links and link analytics. Template IDs come from the Template resource, presentation IDs from Presentation Search, and teamspace IDs from the Teamspace resource.',
+		},
 		credentials: [
 			{
 				name: 'pitchApi',
@@ -227,8 +243,10 @@ export class Pitch implements INodeType {
 		const getId = (parameterName: string, itemIndex: number): string => {
 			const value = (this.getNodeParameter(parameterName, itemIndex) as string).trim();
 			if (value === '') {
-				throw new NodeOperationError(this.getNode(), `The parameter "${parameterName}" is empty`, {
+				const label = PARAMETER_LABELS[parameterName] ?? parameterName;
+				throw new NodeOperationError(this.getNode(), `'${label}' is empty`, {
 					itemIndex,
+					description: `Enter a value for '${label}'`,
 				});
 			}
 			return value;
@@ -252,11 +270,14 @@ export class Pitch implements INodeType {
 				if (fields.requirePasscode === false) {
 					throw new NodeOperationError(
 						this.getNode(),
-						'A passcode is set but Require Passcode is disabled — enable it or remove the passcode',
-						{ itemIndex },
+						"A passcode is set but 'Require Passcode' is off",
+						{
+							itemIndex,
+							description: "Turn on 'Require Passcode', or remove the passcode",
+						},
 					);
 				}
-				// The API rejects a passcode without the toggle — setting one implies it
+				// The API rejects a passcode without the toggle, so setting one implies it
 				options.passcode = fields.passcode;
 				options.require_passcode = true;
 			}
@@ -320,12 +341,12 @@ export class Pitch implements INodeType {
 						const jsonParameters = this.getNodeParameter('jsonParameters', i, false) as boolean;
 						let data: IDataObject[];
 						if (jsonParameters) {
-							const raw = parseJsonParameter.call(this, 'dataJson', i);
+							const raw = parseJsonParameter.call(this, 'dataJson', 'Data (JSON)', i);
 							data = Array.isArray(raw) ? raw : [raw];
 							if (data.length === 0) {
 								throw new NodeOperationError(
 									this.getNode(),
-									'Data (JSON) must contain at least one presentation to create',
+									"'Data (JSON)' must contain at least one presentation to create",
 									{ itemIndex: i },
 								);
 							}
@@ -333,7 +354,7 @@ export class Pitch implements INodeType {
 								if (typeof entry.name !== 'string' || entry.name.trim() === '') {
 									throw new NodeOperationError(
 										this.getNode(),
-										'Every entry of Data (JSON) needs a non-empty "name"',
+										"Every entry of 'Data (JSON)' needs a non-empty 'name'",
 										{ itemIndex: i },
 									);
 								}
@@ -386,7 +407,7 @@ export class Pitch implements INodeType {
 								((job.result as IDataObject | undefined)?.presentations as IDataObject[]) ?? [];
 							// Return the created presentations with their titles and URLs,
 							// falling back to the bare ID if a follow-up read is not allowed.
-							// When the shared rate limit trips mid-list, stop hammering it —
+							// When the shared rate limit trips mid-list, stop hammering it:
 							// the remaining items keep their bare ID too.
 							const enriched: IDataObject[] = [];
 							let enrichmentStopped = false;
@@ -471,11 +492,11 @@ export class Pitch implements INodeType {
 						const jsonParameters = this.getNodeParameter('jsonParameters', i, false) as boolean;
 						let variables: IDataObject;
 						if (jsonParameters) {
-							const raw = parseJsonParameter.call(this, 'variablesJson', i);
+							const raw = parseJsonParameter.call(this, 'variablesJson', 'Variables (JSON)', i);
 							if (Array.isArray(raw)) {
 								throw new NodeOperationError(
 									this.getNode(),
-									'Variables (JSON) must be an object mapping names to values, not an array',
+									"'Variables (JSON)' must be an object mapping names to values, not an array",
 									{ itemIndex: i },
 								);
 							}
@@ -729,7 +750,7 @@ export class Pitch implements INodeType {
 					continue;
 				}
 				if (error instanceof NodeApiError || error instanceof NodeOperationError) {
-					// Attach the failing item so multi-item runs stay debuggable — the
+					// Attach the failing item so multi-item runs stay debuggable. The
 					// NodeApiError constructor short-circuits on re-wrapping, so the
 					// context must be set in place
 					const context = error.context as { itemIndex?: number };
