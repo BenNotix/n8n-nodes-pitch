@@ -2,6 +2,28 @@
 
 All notable changes to `n8n-nodes-pitch` are documented in this file.
 
+## [1.1.0] - 2026-12-04
+
+### Added
+
+- **Folder: Create**: create a folder in a teamspace or the private space, at the top level or inside a parent folder (`POST /folders`).
+- **Folder: Get Many**: new **Shared With Me** option lists the folders other members shared with you from their private spaces, with their `owner`.
+- **Presentation: Get**: new **Include Images** option returns the images placed on the slides, each with its URL, slide and media library name.
+- **Template: Get Many**: new **Source** option (Workspace or Gallery). The template dropdown now uses it too.
+- `builderHint` metadata for the n8n AI workflow builder.
+
+### Changed
+
+- Upgraded `@n8n/node-cli` to 1.5. CI and publishing run on Node.js 24.
+- The node category "Marketing" is now "Marketing & Content", as n8n requires.
+- Placeholders start with "e.g.", error messages name parameters by their display name, and UI text no longer uses dashes.
+- Updated the moved n8n documentation links in the README, and added the Pitch OpenAPI specification link.
+- The smoke suite covers the new options and now runs 79 assertions.
+
+### Deprecated
+
+- The **Include Gallery Templates** option of **Template: Get Many** follows the API deprecation. It still works, but **Source** takes precedence when set.
+
 ## [1.0.0] - 2026-08-24
 
 ### Added

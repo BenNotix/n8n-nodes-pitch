@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-pitch",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "n8n community node for Pitch: create presentations from templates with variables, read deck content as Markdown, manage folders, sharing links and engagement analytics, and expose it all as AI Agent tools",
 	"keywords": [
 		"n8n-community-node-package",
