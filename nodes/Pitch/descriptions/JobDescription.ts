@@ -37,12 +37,21 @@ export const jobFields: INodeProperties[] = [
 		displayOptions: { show: { resource: ['job'] } },
 	},
 	{
-		displayName: 'Max Wait Time',
-		name: 'maxWaitTime',
-		type: 'number',
-		default: 120,
-		typeOptions: { minValue: 1 },
-		description: 'Time (in seconds) to wait for the job to finish before failing',
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add option',
+		default: {},
 		displayOptions: { show: { resource: ['job'], operation: ['wait'] } },
+		options: [
+			{
+				displayName: 'Max Wait Time',
+				name: 'maxWaitTime',
+				type: 'number',
+				default: 120,
+				typeOptions: { minValue: 1 },
+				description: 'Time (in seconds) to wait for the job to finish before failing',
+			},
+		],
 	},
 ];

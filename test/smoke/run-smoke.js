@@ -332,7 +332,7 @@ async function expectError(label, params, messagePart, overrides = {}) {
 		presentationId: 'p1', jsonParameters: true, variablesJson: 'null', options: {},
 	}, 'JSON object');
 	await expectError('job.wait rejects a non-numeric Max Wait Time', {
-		resource: 'job', operation: 'wait', jobId: 'job-error', maxWaitTime: 'abc',
+		resource: 'job', operation: 'wait', jobId: 'job-error', options: { maxWaitTime: 'abc' },
 	}, "not a valid 'Max Wait Time'");
 
 	// --- Managed links ---
@@ -415,10 +415,10 @@ async function expectError(label, params, messagePart, overrides = {}) {
 		assert(out[0].json.status === 'not-found', 'not-found status passed through on get');
 	}
 	await expectError('job.wait on an unknown job', {
-		resource: 'job', operation: 'wait', jobId: 'job-unknown', maxWaitTime: 5,
+		resource: 'job', operation: 'wait', jobId: 'job-unknown', options: { maxWaitTime: 5 },
 	}, 'no job with ID');
 	await expectError('job.wait surfaces the job error message', {
-		resource: 'job', operation: 'wait', jobId: 'job-error', maxWaitTime: 5,
+		resource: 'job', operation: 'wait', jobId: 'job-error', options: { maxWaitTime: 5 },
 	}, 'not defined by the presentation');
 
 	// --- Error handling (wrapped NodeApiError, as in production n8n) ---

@@ -2,6 +2,12 @@
 
 All notable changes to `n8n-nodes-pitch` are documented in this file.
 
+## [1.1.1] - 2026-12-10
+
+### Changed
+
+- **Job: Wait For Completion**: **Max Wait Time** moved into a new **Options** collection, as on **Folder: Move**. Workflows that set it at the top level fall back to the default of 120 seconds until you set it again under **Options**.
+
 ## [1.1.0] - 2026-12-04
 
 ### Added

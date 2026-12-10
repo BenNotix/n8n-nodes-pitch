@@ -723,8 +723,13 @@ export class Pitch implements INodeType {
 						responseData = (response.data ?? {}) as IDataObject;
 					} else if (operation === 'wait') {
 						const jobId = getId('jobId', i);
-						const maxWaitTime = this.getNodeParameter('maxWaitTime', i, 120) as number;
-						responseData = await waitForPitchJob.call(this, jobId, maxWaitTime, i);
+						const options = this.getNodeParameter('options', i, {}) as IDataObject;
+						responseData = await waitForPitchJob.call(
+							this,
+							jobId,
+							(options.maxWaitTime as number) ?? 120,
+							i,
+						);
 					}
 				}
 
